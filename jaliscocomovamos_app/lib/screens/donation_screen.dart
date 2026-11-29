@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../mock/mock_data.dart'; // Textos.avisoSalidaDonacion
 
 /// Donation screen (navigation only for now).
 /// The button does NOT open any external page yet.
 class DonationScreen extends StatelessWidget {
   const DonationScreen({super.key});
+
+  static final Uri _donationUri = Uri.parse(
+    'https://donate.stripe.com/test_bJebIV1CNeF2gr1dOR0Ba00',
+  );
+
+  Future<void> _openDonationPage(BuildContext context) async {
+    final launched = await launchUrl(
+      _donationUri,
+      mode: LaunchMode.externalApplication,
+    );
+
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo abrir la página de donaciones.'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +63,7 @@ class DonationScreen extends StatelessWidget {
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () {
-              // TODO: open the real donation URL once JCV confirms it.
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Próximamente')),
-              );
+              _openDonationPage(context);
             },
             icon: const Icon(Icons.open_in_new),
             label: const Text('Donar'),
