@@ -1,15 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Respuesta del asistente: texto y, si las hay, las fuentes en que se apoya.
 class ChatbotRespuesta {
   final String texto;
-  final List<String> fuentes; // títulos legibles de los fragmentos citados
+  final List<String> fuentes;
 
   const ChatbotRespuesta(this.texto, {this.fuentes = const []});
-} // ChatbotRespuesta
+}
 
-/// Habla con la Edge Function `ask` (supabase/functions/ask). La llave de
-/// Gemini vive en el servidor; la app solo manda la pregunta.
 class ChatbotService {
   static final _db = Supabase.instance.client;
 
@@ -18,8 +16,6 @@ class ChatbotService {
   static const _ocupado =
       'Estoy recibiendo muchas preguntas en este momento. Intenta de nuevo en un minuto, por favor.';
 
-  /// [historial]: turnos previos (más antiguo primero), para preguntas de
-  /// seguimiento como "¿y eso es bueno?". Solo se envían los últimos 6.
   static Future<ChatbotRespuesta> preguntar(
     String pregunta, {
     List<({bool esUsuario, String texto})> historial = const [],
@@ -43,15 +39,18 @@ class ChatbotService {
             if (s is Map && s['titulo'] is String) s['titulo'] as String,
         ];
         return ChatbotRespuesta(data['answer'] as String, fuentes: fuentes);
-      } // if
+      }
       return const ChatbotRespuesta(_errorGenerico);
     } on FunctionException catch (e) {
-      // La función también manda un mensaje amable en el cuerpo del error
+      debugPrint(
+        'ASK FunctionException -> status: ${e.status}, details: ${e.details}, reason: ${e.reasonPhrase}',
+      );
       final d = e.details;
       if (d is Map && d['answer'] is String) return ChatbotRespuesta(d['answer'] as String);
       return ChatbotRespuesta(e.status == 429 ? _ocupado : _errorGenerico);
-    } catch (_) {
-      return const ChatbotRespuesta(_errorGenerico); // sin internet, etc.
-    } // try / catch
-  } // preguntar()
-} // ChatbotService
+    } catch (e, st) {
+      debugPrint('ASK unexpected error -> $e\n$st');
+      return const ChatbotRespuesta(_errorGenerico);
+    }
+  }
+}
