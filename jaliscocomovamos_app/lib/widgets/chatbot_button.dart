@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../services/chatbot_service.dart';
 
 /// Floating circular button that opens the chatbot panel.
-/// Answers are local/mock for now (no backend yet).
+/// Answers come from the `ask` Edge Function (RAG + Gemini).
 class ChatbotButton extends StatelessWidget {
   const ChatbotButton({super.key});
 
@@ -26,8 +27,9 @@ class ChatbotButton extends StatelessWidget {
 class _Mensaje {
   final String texto;
   final bool esUsuario;
+  final List<String> fuentes;
 
-  const _Mensaje(this.texto, {required this.esUsuario});
+  const _Mensaje(this.texto, {required this.esUsuario, this.fuentes = const []});
 } // _Mensaje
 
 /// Chat panel shown inside the bottom sheet.
@@ -49,7 +51,12 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
     ),
   ];
 
-  static const _sugerencias = ['Encuestas', 'Consultas', 'Jalisco Cómo Vamos', 'Perfil'];
+  static const _sugerencias = [
+    '¿Qué es Jalisco Cómo Vamos?',
+    '¿Cómo puedo donar?',
+    '¿Qué datos míos se guardan?',
+    '¿Qué te puedo preguntar?',
+  ];
 
   @override
   void dispose() {
@@ -58,34 +65,9 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
     super.dispose();
   } // dispose()
 
-  // TODO: replace with the real chatbot backend.
-  String _responder(String pregunta) {
-    final p = pregunta.toLowerCase();
-    if (p.contains('encuesta')) {
-      return 'En "Encuestas" puedes contestar la mini encuesta para estudiantes del Tec.';
-    }
-    if (p.contains('consulta') || p.contains('dato')) {
-      return 'En "Consultas" encontrarás los resultados de la Encuesta de Bienestar de Jóvenes AMG 2026.';
-    }
-    if (p.contains('don') || p.contains('jalisco') || p.contains('jcv')) {
-      return 'En "JCV" conoces a Jalisco Cómo Vamos y puedes apoyar su trabajo con un donativo.';
-    }
-    if (p.contains('perfil') || p.contains('cuenta')) {
-      return 'En "Perfil" puedes consultar tu información y cerrar sesión.';
-    }
-    return 'Aún estoy aprendiendo. Prueba preguntando por encuestas, consultas, Jalisco Cómo Vamos o tu perfil.';
-  } // _responder()
+  bool _cargando = false;
 
-  void _enviar(String texto) {
-    final t = texto.trim();
-    if (t.isEmpty) return;
-
-    setState(() {
-      _mensajes.add(_Mensaje(t, esUsuario: true));
-      _mensajes.add(_Mensaje(_responder(t), esUsuario: false));
-    });
-    _controller.clear();
-
+  void _bajar() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
@@ -95,6 +77,32 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
         );
       }
     });
+  } // _bajar()
+
+  Future<void> _enviar(String texto) async {
+    final t = texto.trim();
+    if (t.isEmpty || _cargando) return;
+
+    // Historial = lo anterior a esta pregunta, sin el saludo inicial
+    final historial = [
+      for (final m in _mensajes.skip(1)) (esUsuario: m.esUsuario, texto: m.texto),
+    ];
+
+    setState(() {
+      _mensajes.add(_Mensaje(t, esUsuario: true));
+      _cargando = true;
+    });
+    _controller.clear();
+    _bajar();
+
+    final r = await ChatbotService.preguntar(t, historial: historial);
+
+    if (!mounted) return; // el usuario cerró el panel mientras esperaba
+    setState(() {
+      _mensajes.add(_Mensaje(r.texto, esUsuario: false, fuentes: r.fuentes));
+      _cargando = false;
+    });
+    _bajar();
   } // _enviar()
 
   @override
@@ -130,8 +138,21 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
               child: ListView.builder(
                 controller: _scroll,
                 padding: const EdgeInsets.all(16),
-                itemCount: _mensajes.length,
+                itemCount: _mensajes.length + (_cargando ? 1 : 0),
                 itemBuilder: (context, i) {
+                  if (i == _mensajes.length) {
+                    return const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    );
+                  } // if
                   final m = _mensajes[i];
                   return Align(
                     alignment: m.esUsuario ? Alignment.centerRight : Alignment.centerLeft,
@@ -145,11 +166,25 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                         color: m.esUsuario ? scheme.primary : scheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Text(
-                        m.texto,
-                        style: TextStyle(
-                          color: m.esUsuario ? scheme.onPrimary : scheme.onSurface,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.texto,
+                            style: TextStyle(
+                              color: m.esUsuario ? scheme.onPrimary : scheme.onSurface,
+                            ),
+                          ),
+                          if (m.fuentes.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Fuente: ${m.fuentes.join(' · ')}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   );
@@ -165,7 +200,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => ActionChip(
                   label: Text(_sugerencias[i]),
-                  onPressed: () => _enviar(_sugerencias[i]),
+                  onPressed: _cargando ? null : () => _enviar(_sugerencias[i]),
                 ),
               ),
             ),
@@ -177,11 +212,13 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                     child: TextField(
                       controller: _controller,
                       textInputAction: TextInputAction.send,
+                      maxLength: 500,
                       onSubmitted: _enviar,
                       decoration: const InputDecoration(
                         hintText: 'Escribe tu pregunta...',
                         border: OutlineInputBorder(),
                         isDense: true,
+                        counterText: '',
                       ),
                     ),
                   ),
@@ -189,7 +226,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                     tooltip: 'Enviar',
                     icon: const Icon(Icons.send),
                     color: scheme.primary,
-                    onPressed: () => _enviar(_controller.text),
+                    onPressed: _cargando ? null : () => _enviar(_controller.text),
                   ),
                 ],
               ),
