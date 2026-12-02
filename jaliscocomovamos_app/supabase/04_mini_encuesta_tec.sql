@@ -39,7 +39,8 @@ begin
   values ('Bienestar de estudiantes del Tec 2026',
           'Algunas preguntas de la Encuesta de Bienestar de Jóvenes de Jalisco Cómo Vamos, '
           'para comparar a la comunidad del Tec con las juventudes del AMG. Toma unos 3 minutos.',
-          'publicada', current_date, current_date + 30)
+          'publicada', (now() at time zone 'America/Mexico_City')::date,
+          (now() at time zone 'America/Mexico_City')::date + 30)
   returning id into v_encuesta;
 
   insert into encuesta_grupos (encuesta_id, grupo_id)

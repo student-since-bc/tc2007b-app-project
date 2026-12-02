@@ -51,8 +51,10 @@ class EncuestasService {
   } // preguntas()
 
   // respuestas: preguntaId -> valores elegidos (vacío = sin contestar)
-  static Future<void> enviar(String encuestaId, Map<String, List<String>> respuestas) {
-    return _db.rpc('enviar_respuestas', params: {
+  static Future<void> enviar(String encuestaId, Map<String, List<String>> respuestas) async {
+    // await explícito: la llamada a Supabase solo se ejecuta al esperarla, y
+    // así cualquier error llega al try/catch de la pantalla de confirmación.
+    await _db.rpc('enviar_respuestas', params: {
       'p_encuesta_id': encuestaId,
       'p_respuestas': [
         for (final r in respuestas.entries)

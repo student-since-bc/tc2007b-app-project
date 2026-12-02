@@ -5,7 +5,7 @@ import '../services/auth_service.dart';
 // Paso 1 del login: capturar el correo institucional y mandar el código OTP.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
-
+  
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }

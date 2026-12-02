@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // y la app lo verifica. La primera vez se crea el perfil automáticamente
 // (trigger crear_perfil en 01_esquema.sql).
 class AuthService {
+
+  
+
   static final _auth = Supabase.instance.client.auth;
   static final _db = Supabase.instance.client;
 
