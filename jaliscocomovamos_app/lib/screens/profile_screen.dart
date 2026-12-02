@@ -42,11 +42,11 @@ class ProfileScreen extends StatelessWidget {
 
                     const CircleAvatar(
                       radius: 32,
-                      backgroundColor: Colors.grey,
+                      backgroundColor: AppColors.yellow,
                       child: Icon(
                         Icons.person,
                         size: 36,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -57,10 +57,7 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Text(
                             haySesion ? (correo ?? '') : 'Invitado',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: AppText.nombrePerfil,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../mock/mock_data.dart'; // Textos.correoArco
+import '../theme.dart';
 
 // Aviso de privacidad simplificado.
 // [CONFIRMAR] BORRADOR: el texto debe validarlo Jalisco Cómo Vamos
@@ -65,7 +66,7 @@ class PrivacyNoticeScreen extends StatelessWidget {
           const SizedBox(height: 4),
           SelectableText(
             Textos.correoArco,
-            style: textos.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: AppText.destacado,
           ),
           const SizedBox(height: 16),
           Text(
