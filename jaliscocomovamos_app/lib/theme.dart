@@ -1,12 +1,5 @@
 import 'package:flutter/material.dart';
 
-//final appTheme = ThemeData(
-  //colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-  //useMaterial3: true,
-//);
-
-import 'package:flutter/material.dart';
-
 class AppColors {
   static const primaryText = Color(0xFF003979);
   static const highlight = Color(0xFF8596BD);
@@ -20,7 +13,7 @@ class AppColors {
 final appTheme = ThemeData(
   useMaterial3: true,
   scaffoldBackgroundColor: Colors.white,
-  
+
   colorScheme: ColorScheme.fromSeed(
     seedColor: AppColors.primaryText,
     brightness: Brightness.light,
@@ -32,6 +25,11 @@ final appTheme = ThemeData(
     onTertiary: Colors.white,
     surface: Colors.white,
     onSurface: AppColors.primaryText,
+  ),
+
+  cardTheme: const CardThemeData(
+    color: Colors.white,
+    surfaceTintColor: AppColors.highlight,
   ),
 
   textTheme: const TextTheme(
@@ -62,6 +60,13 @@ final appTheme = ThemeData(
     style: ElevatedButton.styleFrom(
       foregroundColor: Colors.white,
       backgroundColor: AppColors.primaryText,
+    ),
+  ),
+
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: AppColors.crimson,
+      side: const BorderSide(color: AppColors.crimson),
     ),
   ),
 );
