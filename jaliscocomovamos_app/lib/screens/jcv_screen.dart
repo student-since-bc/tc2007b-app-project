@@ -47,8 +47,13 @@ class JcvScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Jalisco Cómo Vamos', style: textos.headlineSmall),
-        Text('Observatorio Ciudadano', style: textos.titleSmall),
+        Center(
+          child: Image.asset(
+            'assets/images/jcv_logo.png',
+            height: 96,
+            semanticLabel: 'Jalisco Cómo Vamos, Observatorio Ciudadano',
+          ),
+        ),
         const SizedBox(height: 16),
 
         // Who they are
