@@ -10,10 +10,9 @@ import 'package:flutter/material.dart';
 class AppColors {
   static const primaryText = Color(0xFF003979);
   static const highlight = Color(0xFF8596BD);
-  
   static const crimson = Color(0xFFC60A45);
   static const yellow = Color(0xFFFFC423);
-  static const brightYellow = Color(0xFFFFF000);
+  static const brightyellow = Color(0xFFFFF000);
   static const lime = Color(0xFFD5E14D);
   static const red = Color(0xFFED1848);
 }
