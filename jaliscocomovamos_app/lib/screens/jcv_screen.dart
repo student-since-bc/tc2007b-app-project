@@ -71,7 +71,7 @@ class JcvScreen extends StatelessWidget {
         for (final (icono, titulo, texto) in _principios)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(icono, color: AppColors.primaryText),
+            leading: Icon(icono, color: AppColors.orange),
             title: Text(titulo),
             subtitle: Text(texto),
           ),
@@ -113,13 +113,13 @@ class JcvScreen extends StatelessWidget {
         Text('Contacto', style: textos.titleMedium),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.language),
+          leading: const Icon(Icons.language, color: AppColors.orange),
           title: const Text('jaliscocomovamos.org'),
           onTap: () => _abrir(context, Uri.parse(_sitio)),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.email_outlined),
+          leading: const Icon(Icons.email_outlined, color: AppColors.orange),
           title: const Text(_correo),
           onTap: () => _abrir(context, Uri(scheme: 'mailto', path: _correo)),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
+import '../theme.dart';
 
 // Paso 2 del login: escribir el código que llegó al correo.
 class LoginCodeScreen extends StatefulWidget {
@@ -75,7 +76,7 @@ class _LoginCodeScreenState extends State<LoginCodeScreen> {
             maxLength: 8,
             autofocus: true,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 24, letterSpacing: 8),
+            style: AppText.codigo,
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) {
               if (!_cargando) _verificar(correo);

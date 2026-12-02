@@ -462,7 +462,7 @@ class _BarrasPorcentaje extends StatelessWidget {
                           child: Text(
                             '${(valores[i] * 100).toStringAsFixed(1)}%',
                             textAlign: TextAlign.right,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: AppText.porcentaje,
                           ),
                         ),
                       ], // Row's children
